@@ -26,9 +26,6 @@ export default function Login() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [hasAgreedTerms, setHasAgreedTerms] = useState(false);
 
-  // ========================================================
-  // BULLETPROOF LOGIN HANDLER (WITH DEVELOPER ROLE ROUTING)
-  // ========================================================
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -75,25 +72,20 @@ export default function Login() {
         directProfile.school_id &&
         cleanPassword.toLowerCase() === directProfile.school_id.trim().toLowerCase();
 
-      // STRICT CHECK: If user entered their Student ID as password
       if (enteredDefaultSchoolId) {
         if (!isDefaultAccount) {
-          // BLOCK: Once a new password is set, the default Student ID CANNOT be used anymore!
           throw new Error('You have already set a new password. Please log in using your new password instead of your Student ID.');
         } else {
-          // Allow login ONLY if it is still a default/first-time account
           authenticatedProfile = directProfile;
         }
       }
 
       // 3. Authenticate with custom updated password
       if (!authenticatedProfile) {
-        // Direct plain-text match (the updated password saved from dashboard / password change)
         if (directProfile.password && directProfile.password.trim() === cleanPassword) {
           authenticatedProfile = directProfile;
         }
 
-        // Secure Bcrypt RPC fallback if password was hashed
         if (!authenticatedProfile) {
           try {
             const { data: rpcData, error: rpcErr } = await supabase.rpc('check_profile_login', {
@@ -125,7 +117,6 @@ export default function Login() {
 
       // 5. Role Routing
       if (userRole === 'developer' || authenticatedProfile.email === 'developer@gmail.com') {
-        // Direct route para sa Lead Developer Portal
         sessionStorage.setItem('cec_developer_session', 'developer@gmail.com');
         sessionStorage.setItem('cec_dev_active', 'authorized_developer');
         router.push('/developer');
@@ -136,7 +127,6 @@ export default function Login() {
       } else if (userRole === 'staff') {
         router.push('/admin');
       } else {
-        // Normal students proceed to Data Privacy Modal
         setHasAgreedTerms(false);
         setShowPrivacyModal(true);
       }
@@ -155,7 +145,7 @@ export default function Login() {
   };
 
   return (
-    <div className="lg-page">
+    <div className="lg-split">
       <Head>
         <title>Login • CEC TRACK</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -165,54 +155,69 @@ export default function Login() {
       </Head>
 
       <style jsx global>{`
-        :root{--g8:#064e3b;--g7:#047857;--g6:#059669;--g5:#10b981;--g1:#d1fae5;--g0:#ecfdf5;--ink:#0b2a1e;--mut:#56705f;--line:#cfe5d8}
+        :root{--g9:#04261a;--g8:#064e3b;--g7:#047857;--g6:#059669;--g5:#10b981;--g1:#d1fae5;--g0:#ecfdf5;--ink:#0b2a1e;--mut:#56705f;--line:#cfe5d8;--gold:#eab308}
         *{box-sizing:border-box}
-        body{margin:0}
+        html,body{margin:0;padding:0;width:100%;min-height:100vh;background:#ffffff;overflow-x:hidden}
         button{font-family:inherit}
         :focus-visible{outline:3px solid var(--g5);outline-offset:2px}
-        .lg-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 24px;font-family:'Figtree',system-ui,sans-serif;color:var(--ink);position:relative;overflow:hidden;
-          background:radial-gradient(700px 340px at 6% -8%,rgba(16,185,129,.2),transparent 60%),radial-gradient(600px 320px at 100% 0,rgba(163,230,53,.16),transparent 60%),radial-gradient(760px 380px at 50% 112%,rgba(16,185,129,.12),transparent 60%),#ffffff}
-        .lg-page::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(5,150,105,.09) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
-        .lg-page>*{position:relative;z-index:1}
-        .lg-card{width:100%;max-width:440px;background:#fff;border-radius:30px;padding:62px 26px 26px;margin-top:58px;position:relative;box-shadow:0 0 0 1px #d6ebdf,0 24px 60px rgba(6,78,59,.14);animation:lg-rise .6s both}
-        @keyframes lg-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-        .lg-logo{position:absolute;top:-54px;left:50%;transform:translateX(-50%);width:108px;height:108px;border-radius:50%;background:#fff;padding:9px;box-shadow:0 0 0 1px #d6ebdf,0 0 0 7px var(--g0),0 12px 28px rgba(5,150,105,.28);display:flex;align-items:center;justify-content:center}
-        .lg-logo img{width:100%;height:100%;object-fit:contain}
-        .lg-logo span{display:none;font-weight:800;color:var(--g7);font-size:1.2rem}
-        .lg-head{text-align:center;margin-bottom:22px}
-        .lg-head h1{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:1.75rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:0 0 8px;color:var(--ink)}
-        .lg-head h1 b{color:var(--g6)}
-        .lg-head p{margin:0;font-size:.92rem;color:var(--mut);line-height:1.5}
 
-        .lg-form{display:flex;flex-direction:column;gap:14px}
-        .lg-l{display:block;font-size:.84rem;font-weight:700;color:#2f4d3e;margin-bottom:5px}
+        .lg-split{min-height:100vh;width:100%;display:grid;grid-template-columns:1fr 1fr;font-family:'Figtree',system-ui,sans-serif;color:var(--ink);background:#ffffff}
+
+        /* LEFT BRAND PANEL */
+        .lg-left{background:radial-gradient(620px 380px at 15% 10%,rgba(16,185,129,.18),transparent 65%),linear-gradient(165deg,#063b2b 0%,#04261a 100%);color:#ffffff;padding:48px 56px;display:flex;flex-direction:column;justify-content:center;border-right:3px solid var(--gold);position:relative;overflow:hidden}
+        .lg-left::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+        .lg-li{position:relative;z-index:1;max-width:440px;width:100%;margin:0 auto}
+        .lg-emblem{width:96px;height:96px;border-radius:50%;background:#ffffff;padding:7px;margin-bottom:26px;box-shadow:0 0 0 4px rgba(255,255,255,.15),0 14px 30px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+        .lg-emblem img{width:100%;height:100%;object-fit:contain}
+        .lg-emblem span{display:none;font-weight:800;color:var(--g7);font-size:1.15rem}
+        .lg-eyebrow{font-size:.86rem;font-weight:700;color:#6ee7b7;letter-spacing:.02em;margin-bottom:8px}
+        .lg-left h2{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:clamp(2rem,3.4vw,2.75rem);font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:0 0 14px;color:#ffffff}
+        .lg-left p{margin:0 0 44px;font-size:.96rem;line-height:1.65;color:#cbd5e1;font-weight:500}
+        .lg-notice{display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}
+        .lg-ni{width:34px;height:34px;border-radius:10px;background:rgba(234,179,8,.16);color:#facc15;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+        .lg-notice b{display:block;font-size:.9rem;font-weight:800;color:#ffffff;margin-bottom:3px}
+        .lg-notice small{display:block;font-size:.82rem;color:#cbd5e1;line-height:1.45;font-weight:500}
+
+        /* RIGHT FORM PANEL */
+        .lg-right{background:#ffffff;padding:40px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
+        .lg-box{width:100%;max-width:390px;animation:lg-rise .5s both}
+        @keyframes lg-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+        .lg-head{text-align:center;margin-bottom:28px}
+        .lg-brand{display:inline-flex;align-items:center;justify-content:center;gap:11px;margin-bottom:14px}
+        .lg-bicon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--g5),var(--g7));color:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(5,150,105,.25)}
+        .lg-brand b{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:1.55rem;font-weight:800;letter-spacing:-.03em;color:var(--g8)}
+        .lg-head h1{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:1.35rem;font-weight:800;margin:0 0 4px;color:var(--g7)}
+        .lg-head p{margin:0;font-size:.88rem;color:var(--mut);font-weight:600}
+
+        .lg-form{display:flex;flex-direction:column;gap:16px}
+        .lg-l{display:block;font-size:.84rem;font-weight:700;color:#2f4d3e;margin-bottom:6px}
         .lg-iw{position:relative}
         .lg-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#78a38c;display:flex;pointer-events:none}
-        .lg-in{width:100%;padding:13px 14px 13px 44px;border-radius:14px;border:1.5px solid var(--line);font-size:.95rem;font-family:inherit;font-weight:600;color:var(--ink);background:#fafdfb;outline:0;transition:border-color .2s,box-shadow .2s,background .2s}
-        .lg-in:focus{border-color:var(--g5);background:#fff;box-shadow:0 0 0 4px rgba(16,185,129,.16)}
-        .lg-tg{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--g7);font-weight:800;font-size:.82rem;cursor:pointer;padding:8px 10px;border-radius:10px}
+        .lg-in{width:100%;padding:13px 14px 13px 44px;border-radius:12px;border:1.5px solid var(--line);font-size:.95rem;font-family:inherit;font-weight:600;color:var(--ink);background:#f4f9f6;outline:0;transition:border-color .2s,box-shadow .2s,background .2s}
+        .lg-in:focus{border-color:var(--g5);background:#ffffff;box-shadow:0 0 0 4px rgba(16,185,129,.16)}
+        .lg-tg{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--g7);font-weight:800;font-size:.82rem;cursor:pointer;padding:8px 10px;border-radius:8px}
         .lg-tg:hover{background:var(--g0)}
-        .lg-fp{text-align:right;margin-top:-4px}
-        .lg-fp a{color:var(--g7);font-weight:800;font-size:.86rem;text-decoration:none}
+        .lg-fp{text-align:right;margin-top:-6px}
+        .lg-fp a{color:var(--g7);font-weight:800;font-size:.84rem;text-decoration:none}
         .lg-fp a:hover{text-decoration:underline}
-        .lg-btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--g5),var(--g7));color:#fff;font-size:.98rem;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(5,150,105,.34);transition:transform .2s,box-shadow .2s}
-        .lg-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px rgba(5,150,105,.42)}
+        .lg-btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--g5),var(--g7));color:#ffffff;font-size:.96rem;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px rgba(5,150,105,.28);transition:transform .2s,box-shadow .2s}
+        .lg-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 26px rgba(5,150,105,.36)}
         .lg-btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
-        .lg-btn.alt{background:#f1f6f3;color:#4b6558;box-shadow:none;font-weight:700;padding:12px}
-        .lg-btn.alt:hover{background:#e6efe9;box-shadow:none;transform:none}
-        .lg-n{margin-top:16px;font-size:.86rem;font-weight:700;line-height:1.45;padding:12px 14px;border-radius:14px;border:1px solid}
+        .lg-btn.alt{background:#ffffff;color:var(--g8);border:1.5px solid var(--line);box-shadow:none;font-weight:700;padding:12px}
+        .lg-btn.alt:hover{background:var(--g0);box-shadow:none;transform:none}
+        .lg-n{margin-top:16px;font-size:.86rem;font-weight:700;line-height:1.45;padding:12px 14px;border-radius:12px;border:1px solid}
         .lg-n.ok{color:#047857;background:var(--g0);border-color:#b7ecd3}
         .lg-n.er{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
-        .lg-back{display:flex;justify-content:center;margin-top:20px}
-        .lg-back a{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-weight:700;font-size:.86rem;text-decoration:none}
+        .lg-back{display:flex;justify-content:center;margin-top:22px}
+        .lg-back a{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-weight:700;font-size:.86rem;text-decoration:none}
         .lg-back a:hover{color:var(--g7)}
-        .lg-foot{margin-top:22px;font-size:.8rem;color:#4f7a63;font-weight:700;text-align:center}
 
+        /* MODAL */
         .lg-ov{position:fixed;inset:0;z-index:100;background:rgba(4,38,26,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:lg-fade .25s both}
         @keyframes lg-fade{from{opacity:0}to{opacity:1}}
-        .lg-md{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:lg-rise .35s both}
+        .lg-md{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#ffffff;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:lg-rise .35s both}
         .lg-mh{display:flex;align-items:center;gap:14px;border-bottom:1px solid #e6f1ea;padding-bottom:16px}
-        .lg-mi{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--g5),var(--g7));color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 18px rgba(5,150,105,.3)}
+        .lg-mi{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--g5),var(--g7));color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 18px rgba(5,150,105,.3)}
         .lg-mh h3{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:1.3rem;font-weight:800;color:var(--g8)}
         .lg-mh small{font-size:.8rem;font-weight:700;color:var(--g6)}
         .lg-pl{display:flex;flex-direction:column;gap:14px}
@@ -225,70 +230,112 @@ export default function Login() {
         .lg-ag span{font-size:.84rem;font-weight:700;color:var(--ink);line-height:1.4;user-select:none}
         .lg-ma{display:flex;flex-direction:column;gap:8px}
 
-        @media(max-width:420px){.lg-card{padding:60px 18px 22px;border-radius:26px}.lg-md{padding:20px 16px}}
+        @media(max-width:860px){
+          .lg-split{grid-template-columns:1fr}
+          .lg-left{padding:28px 20px;border-right:0;border-bottom:3px solid var(--gold)}
+          .lg-li{max-width:100%}
+          .lg-emblem{width:68px;height:68px;margin-bottom:14px}
+          .lg-left h2{font-size:1.55rem;margin-bottom:8px}
+          .lg-left p{margin-bottom:18px;font-size:.88rem}
+          .lg-notice{padding:12px 14px}
+          .lg-right{min-height:auto;padding:32px 20px 44px;justify-content:flex-start}
+          .lg-md{padding:20px 16px}
+        }
         @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
       `}</style>
 
-      <div className="lg-card">
-        <div className="lg-logo">
-          <img
-            src="/logo.png"
-            alt="CEC Logo"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-              if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
-            }}
-          />
-          <span>CEC</span>
-        </div>
-
-        <div className="lg-head">
-          <h1>Welcome to <br /><b>CECTRACK</b></h1>
-          <p>Enter your credentials to access your portal.</p>
-        </div>
-
-        <form className="lg-form" onSubmit={handleLogin}>
-          <div>
-            <label className="lg-l" htmlFor="lg-email">Email address</label>
-            <div className="lg-iw">
-              <span className="lg-ic">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </span>
-              <input id="lg-email" className="lg-in" type="email" placeholder="juandelacruz@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            </div>
+      {/* LEFT PANEL */}
+      <div className="lg-left">
+        <div className="lg-li">
+          <div className="lg-emblem">
+            <img
+              src="/logo.png"
+              alt="CEC Logo"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+                if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
+              }}
+            />
+            <span>CEC</span>
           </div>
 
-          <div>
-            <label className="lg-l" htmlFor="lg-pass">Password</label>
-            <div className="lg-iw">
-              <span className="lg-ic">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              </span>
-              <input id="lg-pass" className="lg-in" style={{ paddingRight: 70 }} type={showPassword ? 'text' : 'password'} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              <button type="button" className="lg-tg" onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide' : 'Show'}</button>
+          <div className="lg-eyebrow">DOrSU • Cateel Extension Campus</div>
+          <h2>Campus Attendance &amp; ID Portal</h2>
+          <p>Monitor official event attendance, verify compliance records, and access your scannable Digital ID in real time.</p>
+
+          <div className="lg-notice">
+            <span className="lg-ni">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            <div>
+              <b>Real-Time QR Verification</b>
+              <small>Present your Digital ID badge at official campus assemblies and events for instant check-in.</small>
             </div>
           </div>
-
-          <div className="lg-fp"><Link href="/forgot-password">Forgot password?</Link></div>
-
-          <button type="submit" className="lg-btn" disabled={loading}>{loading ? 'Authenticating...' : 'Log in'}</button>
-        </form>
-
-        {message && <div className={`lg-n ${isSuccess ? 'ok' : 'er'}`}>{message}</div>}
-
-        <div className="lg-back">
-          <Link href="/">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-            Back to home
-          </Link>
         </div>
       </div>
 
-      <div className="lg-foot"></div>
+      {/* RIGHT PANEL */}
+      <div className="lg-right">
+        <div className="lg-box">
+          <div className="lg-head">
+            <div className="lg-brand">
+              <span className="lg-bicon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </span>
+              <b>CECTRACK</b>
+            </div>
+            <h1>Welcome back!</h1>
+            <p>Enter your credentials to access your portal.</p>
+          </div>
+
+          <form className="lg-form" onSubmit={handleLogin}>
+            <div>
+              <label className="lg-l" htmlFor="lg-email">Email address</label>
+              <div className="lg-iw">
+                <span className="lg-ic">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <input id="lg-email" className="lg-in" type="email" placeholder="juandelacruz@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+            </div>
+
+            <div>
+              <label className="lg-l" htmlFor="lg-pass">Password</label>
+              <div className="lg-iw">
+                <span className="lg-ic">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </span>
+                <input id="lg-pass" className="lg-in" style={{ paddingRight: 70 }} type={showPassword ? 'text' : 'password'} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <button type="button" className="lg-tg" onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide' : 'Show'}</button>
+              </div>
+            </div>
+
+            <div className="lg-fp"><Link href="/forgot-password">Forgot password?</Link></div>
+
+            <button type="submit" className="lg-btn" disabled={loading}>{loading ? 'Authenticating...' : 'LOG IN'}</button>
+          </form>
+
+          {message && <div className={`lg-n ${isSuccess ? 'ok' : 'er'}`}>{message}</div>}
+
+          <div className="lg-back">
+            <Link href="/">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+              Back to home
+            </Link>
+          </div>
+        </div>
+      </div>
 
       {/* Data Privacy Modal */}
       {showPrivacyModal && (
