@@ -14,7 +14,6 @@ const POLICIES = [
 export default function Login() {
   const router = useRouter();
 
-  // Form States
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -22,7 +21,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Data Privacy Modal States
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [hasAgreedTerms, setHasAgreedTerms] = useState(false);
 
@@ -40,7 +38,6 @@ export default function Login() {
         throw new Error('Database connection failed. Please check your internet connection.');
       }
 
-      // 1. Fetch user profile by email
       const { data: directProfile, error: fetchErr } = await supabase
         .from('profiles')
         .select('*')
@@ -55,14 +52,12 @@ export default function Login() {
         throw new Error('Invalid email or password.');
       }
 
-      // Check account status
       if (directProfile.status && directProfile.status !== 'Active') {
         throw new Error('Your account is currently inactive. Please contact the administrator.');
       }
 
       let authenticatedProfile = null;
 
-      // 2. Check if the account has already set a custom password
       const isDefaultAccount =
         directProfile.must_change_password === true ||
         !directProfile.password ||
@@ -80,7 +75,6 @@ export default function Login() {
         }
       }
 
-      // 3. Authenticate with custom updated password
       if (!authenticatedProfile) {
         if (directProfile.password && directProfile.password.trim() === cleanPassword) {
           authenticatedProfile = directProfile;
@@ -106,7 +100,6 @@ export default function Login() {
         throw new Error('Invalid email or password.');
       }
 
-      // 4. Save session data
       const userRole = authenticatedProfile.role || 'student';
       sessionStorage.setItem('cec_role', userRole);
       sessionStorage.setItem('cec_user_email', authenticatedProfile.email);
@@ -115,7 +108,6 @@ export default function Login() {
       sessionStorage.setItem('cec_can_scan', authenticatedProfile.can_scan ? 'true' : 'false');
       localStorage.setItem('cec_last_active_time', Date.now().toString());
 
-      // 5. Role Routing
       if (userRole === 'developer' || authenticatedProfile.email === 'developer@gmail.com') {
         sessionStorage.setItem('cec_developer_session', 'developer@gmail.com');
         sessionStorage.setItem('cec_dev_active', 'authorized_developer');
@@ -163,7 +155,6 @@ export default function Login() {
 
         .lg-split{min-height:100vh;width:100%;display:grid;grid-template-columns:1fr 1fr;font-family:'Figtree',system-ui,sans-serif;color:var(--ink);background:#ffffff}
 
-        /* LEFT BRAND PANEL */
         .lg-left{background:radial-gradient(620px 380px at 15% 10%,rgba(16,185,129,.18),transparent 65%),linear-gradient(165deg,#063b2b 0%,#04261a 100%);color:#ffffff;padding:48px 56px;display:flex;flex-direction:column;justify-content:center;border-right:3px solid var(--gold);position:relative;overflow:hidden}
         .lg-left::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
         .lg-li{position:relative;z-index:1;max-width:440px;width:100%;margin:0 auto}
@@ -178,7 +169,6 @@ export default function Login() {
         .lg-notice b{display:block;font-size:.9rem;font-weight:800;color:#ffffff;margin-bottom:3px}
         .lg-notice small{display:block;font-size:.82rem;color:#cbd5e1;line-height:1.45;font-weight:500}
 
-        /* RIGHT FORM PANEL */
         .lg-right{background:#ffffff;padding:40px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
         .lg-box{width:100%;max-width:390px;animation:lg-rise .5s both}
         @keyframes lg-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -212,7 +202,6 @@ export default function Login() {
         .lg-back a{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-weight:700;font-size:.86rem;text-decoration:none}
         .lg-back a:hover{color:var(--g7)}
 
-        /* MODAL */
         .lg-ov{position:fixed;inset:0;z-index:100;background:rgba(4,38,26,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:lg-fade .25s both}
         @keyframes lg-fade{from{opacity:0}to{opacity:1}}
         .lg-md{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#ffffff;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:lg-rise .35s both}
@@ -232,19 +221,13 @@ export default function Login() {
 
         @media(max-width:860px){
           .lg-split{grid-template-columns:1fr}
-          .lg-left{padding:28px 20px;border-right:0;border-bottom:3px solid var(--gold)}
-          .lg-li{max-width:100%}
-          .lg-emblem{width:68px;height:68px;margin-bottom:14px}
-          .lg-left h2{font-size:1.55rem;margin-bottom:8px}
-          .lg-left p{margin-bottom:18px;font-size:.88rem}
-          .lg-notice{padding:12px 14px}
-          .lg-right{min-height:auto;padding:32px 20px 44px;justify-content:flex-start}
+          .lg-left{display:none}
+          .lg-right{min-height:100vh;padding:28px 20px;justify-content:center}
           .lg-md{padding:20px 16px}
         }
         @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
       `}</style>
 
-      {/* LEFT PANEL */}
       <div className="lg-left">
         <div className="lg-li">
           <div className="lg-emblem">
@@ -278,7 +261,6 @@ export default function Login() {
         </div>
       </div>
 
-      {/* RIGHT PANEL */}
       <div className="lg-right">
         <div className="lg-box">
           <div className="lg-head">
@@ -291,7 +273,7 @@ export default function Login() {
               </span>
               <b>CECTRACK</b>
             </div>
-            <h1>Welcome back!</h1>
+            <h1>Welcome to CECTRACK</h1>
             <p>Enter your credentials to access your portal.</p>
           </div>
 
@@ -337,7 +319,6 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Data Privacy Modal */}
       {showPrivacyModal && (
         <div className="lg-ov">
           <div className="lg-md" role="dialog" aria-modal="true" aria-label="Data Privacy Notice">
