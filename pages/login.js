@@ -172,10 +172,12 @@ export default function Login() {
         .lg-right{background:#ffffff;padding:40px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
         .lg-box{width:100%;max-width:390px;animation:lg-rise .5s both}
         @keyframes lg-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+        @keyframes lg-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
         .lg-head{text-align:center;margin-bottom:28px}
-        .lg-brand{display:inline-flex;align-items:center;justify-content:center;gap:11px;margin-bottom:14px}
-        .lg-bicon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--g5),var(--g7));color:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(5,150,105,.25)}
-        .lg-brand b{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:1.55rem;font-weight:800;letter-spacing:-.03em;color:var(--g8)}
+        .lg-brand{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
+        .lg-bicon{width:54px;height:54px;border-radius:16px;background:#ffffff;border:1.5px solid var(--line);padding:4px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(6,78,59,.12);overflow:hidden;flex-shrink:0}
+        .lg-bicon img{width:100%;height:100%;object-fit:contain;border-radius:50%;animation:lg-spin 4s linear infinite}
+        .lg-brand b{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:var(--g8)}
         .lg-head h1{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:1.35rem;font-weight:800;margin:0 0 4px;color:var(--g7)}
         .lg-head p{margin:0;font-size:.88rem;color:var(--mut);font-weight:600}
 
@@ -266,10 +268,18 @@ export default function Login() {
           <div className="lg-head">
             <div className="lg-brand">
               <span className="lg-bicon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
+                <img
+                  src="/csc-logo.png"
+                  alt="Cateel Student Council Logo"
+                  onError={(e) => {
+                    if (!e.currentTarget.dataset.triedJpg) {
+                      e.currentTarget.dataset.triedJpg = 'true';
+                      e.currentTarget.src = '/csc-logo.jpg';
+                    } else {
+                      e.currentTarget.src = '/logo.png';
+                    }
+                  }}
+                />
               </span>
               <b>CECTRACK</b>
             </div>
