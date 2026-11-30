@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -10,6 +10,90 @@ const POLICIES = [
   ['Digital ID & QR Code Security', "Your Digital ID and generated QR code are strictly personal. Sharing or presenting another student's QR code for proxy attendance is considered a violation."],
   ['Account Integrity & Accountability', 'You are solely responsible for activities occurring under your credentials. Any deliberate breach may result in suspension of portal access and disciplinary review.'],
 ];
+
+function KrakenEmblem() {
+  const [cleanSrc, setCleanSrc] = useState('/kraken-logo.png');
+  const processedRef = useRef(false);
+
+  const stripBlueBackground = (imgEl) => {
+    if (processedRef.current) return;
+    try {
+      const w = imgEl.naturalWidth;
+      const h = imgEl.naturalHeight;
+      if (!w || !h) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(imgEl, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const visited = new Uint8Array(w * h);
+
+      const isOuterBlue = (idx) => {
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+        const isWhiteBorder = r > 210 && g > 210 && b > 210;
+        if (isWhiteBorder) return false;
+        return b - r > 30 && b > 95;
+      };
+
+      const stack = [];
+      for (let x = 0; x < w; x++) {
+        stack.push(x, (h - 1) * w + x);
+      }
+      for (let y = 0; y < h; y++) {
+        stack.push(y * w, y * w + (w - 1));
+      }
+
+      while (stack.length > 0) {
+        const pos = stack.pop();
+        if (visited[pos]) continue;
+        visited[pos] = 1;
+
+        const idx = pos * 4;
+        if (!isOuterBlue(idx)) continue;
+
+        data[idx + 3] = 0;
+
+        const x = pos % w;
+        const y = (pos - x) / w;
+        if (x > 0 && !visited[pos - 1]) stack.push(pos - 1);
+        if (x < w - 1 && !visited[pos + 1]) stack.push(pos + 1);
+        if (y > 0 && !visited[pos - w]) stack.push(pos - w);
+        if (y < h - 1 && !visited[pos + w]) stack.push(pos + w);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      processedRef.current = true;
+      setCleanSrc(canvas.toDataURL('image/png'));
+    } catch (e) {
+      processedRef.current = true;
+    }
+  };
+
+  return (
+    <img
+      src={cleanSrc}
+      alt="Organization Emblem"
+      onLoad={(e) => stripBlueBackground(e.currentTarget)}
+      onError={(e) => {
+        if (!e.currentTarget.dataset.triedJpg) {
+          e.currentTarget.dataset.triedJpg = 'true';
+          setCleanSrc('/kraken-logo.jpg');
+        } else if (!e.currentTarget.dataset.triedAlt) {
+          e.currentTarget.dataset.triedAlt = 'true';
+          setCleanSrc('/octopus-logo.png');
+        } else {
+          e.currentTarget.style.display = 'none';
+        }
+      }}
+    />
+  );
+}
 
 export default function Login() {
   const router = useRouter();
@@ -158,8 +242,9 @@ export default function Login() {
         .lg-left{background:radial-gradient(620px 380px at 15% 10%,rgba(16,185,129,.18),transparent 65%),linear-gradient(165deg,#063b2b 0%,#04261a 100%);color:#ffffff;padding:48px 56px;display:flex;flex-direction:column;justify-content:center;border-right:3px solid var(--gold);position:relative;overflow:hidden}
         .lg-left::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
         .lg-li{position:relative;z-index:1;max-width:440px;width:100%;margin:0 auto}
-        .lg-emblem{width:96px;height:96px;border-radius:50%;background:#ffffff;padding:7px;margin-bottom:26px;box-shadow:0 0 0 4px rgba(255,255,255,.15),0 14px 30px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
-        .lg-emblem img{width:100%;height:100%;object-fit:contain}
+        .lg-emblems{display:flex;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+        .lg-emblem{width:96px;height:96px;border-radius:50%;background:#ffffff;padding:7px;box-shadow:0 0 0 4px rgba(255,255,255,.15),0 14px 30px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+        .lg-emblem img{width:100%;height:100%;object-fit:contain;border-radius:50%}
         .lg-emblem span{display:none;font-weight:800;color:var(--g7);font-size:1.15rem}
         .lg-eyebrow{font-size:.86rem;font-weight:700;color:#6ee7b7;letter-spacing:.02em;margin-bottom:8px}
         .lg-left h2{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-size:clamp(2rem,3.4vw,2.75rem);font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:0 0 14px;color:#ffffff}
@@ -231,16 +316,22 @@ export default function Login() {
 
       <div className="lg-left">
         <div className="lg-li">
-          <div className="lg-emblem">
-            <img
-              src="/logo.png"
-              alt="CEC Logo"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-                if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
-              }}
-            />
-            <span>CEC</span>
+          <div className="lg-emblems">
+            <div className="lg-emblem">
+              <img
+                src="/logo.png"
+                alt="CEC Logo"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
+                }}
+              />
+              <span>CEC</span>
+            </div>
+
+            <div className="lg-emblem">
+              <KrakenEmblem />
+            </div>
           </div>
 
           <div className="lg-eyebrow">DOrSU • Cateel Extension Campus</div>
